@@ -72,6 +72,25 @@ def test_view_page_embeds_the_rating_widget(test_client, make_user, make_dataset
     assert "X-CSRFToken" in body  # the vote posts with the token
 
 
+def test_the_widget_draws_feather_thumbs_and_names_each_vote(
+    test_client, make_user, make_dataset
+):
+    _published(test_client, make_user, make_dataset)
+
+    body = test_client.get("/doi/10.1234/test1/").data.decode()
+    widget = body[body.index('id="dataset-rating"') :]
+    widget = widget[: widget.index("<script>")]
+
+    assert 'data-feather="thumbs-up"' in widget
+    assert 'data-feather="thumbs-down"' in widget
+    assert '<span class="visually-hidden">Like this dataset, likes:</span>' in widget
+    assert (
+        '<span class="visually-hidden">Dislike this dataset, dislikes:</span>' in widget
+    )
+    assert widget.count('aria-pressed="false"') == 2
+    assert '<label class="form-label small fw-bold' in widget
+
+
 def test_home_page_shows_the_rating_counters(test_client, make_user, make_dataset):
     _published(test_client, make_user, make_dataset)
 

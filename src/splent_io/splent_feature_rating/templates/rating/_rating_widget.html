@@ -3,28 +3,26 @@
      id="dataset-rating"
      data-dataset-id="{{ dataset.id }}"
      data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}">
-    <label class="form-label fs-7 fw-bold text-muted text-uppercase mb-2">Community rating</label>
+    <label class="form-label small fw-bold text-muted text-uppercase mb-2">Community rating</label>
     <div class="d-flex align-items-center gap-2">
+        {# Besides its icon a button shows only its count, so it names its
+           vote in hidden text: an aria-label would hide the count from a
+           screen reader, and the tooltip takes aria-describedby for itself. #}
         <button type="button" class="btn btn-sm btn-light rating-btn d-flex align-items-center gap-1"
-                data-vote="like" title="Like this dataset" data-bs-toggle="tooltip">
-            <i class="ki-duotone ki-like fs-4"><span class="path1"></span><span class="path2"></span></i>
+                data-vote="like" title="Like this dataset" data-bs-toggle="tooltip" aria-pressed="false">
+            <i data-feather="thumbs-up" aria-hidden="true"></i>
+            <span class="visually-hidden">Like this dataset, likes:</span>
             <span class="rating-like-count">0</span>
         </button>
         <button type="button" class="btn btn-sm btn-light rating-btn d-flex align-items-center gap-1"
-                data-vote="dislike" title="Dislike this dataset" data-bs-toggle="tooltip">
-            <i class="ki-duotone ki-dislike fs-4"><span class="path1"></span><span class="path2"></span></i>
+                data-vote="dislike" title="Dislike this dataset" data-bs-toggle="tooltip" aria-pressed="false">
+            <i data-feather="thumbs-down" aria-hidden="true"></i>
+            <span class="visually-hidden">Dislike this dataset, dislikes:</span>
             <span class="rating-dislike-count">0</span>
         </button>
     </div>
     <div class="form-text rating-hint mt-1"></div>
 </div>
-
-<style>
-    /* Render the duotone thumb icon in a single colour so it stays legible on the
-       highlighted (btn-primary / btn-danger) state. */
-    #dataset-rating .rating-btn .ki-duotone .path1:before,
-    #dataset-rating .rating-btn .ki-duotone .path2:before { color: currentColor; opacity: 1; }
-</style>
 
 <script>
 (function () {
@@ -48,6 +46,9 @@
         likeBtn.classList.toggle('btn-light', state.my_vote !== 'like');
         dislikeBtn.classList.toggle('btn-danger', state.my_vote === 'dislike');
         dislikeBtn.classList.toggle('btn-light', state.my_vote !== 'dislike');
+        // The colour says which vote is yours; aria-pressed says it too.
+        likeBtn.setAttribute('aria-pressed', String(state.my_vote === 'like'));
+        dislikeBtn.setAttribute('aria-pressed', String(state.my_vote === 'dislike'));
     }
 
     function currentVote() {
