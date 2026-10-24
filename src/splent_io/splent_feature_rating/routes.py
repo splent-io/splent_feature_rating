@@ -7,11 +7,15 @@ from splent_io.splent_feature_rating import rating_bp
 
 dataset_service = service_proxy("DataSetService")
 rating_service = service_proxy("RatingService")
+# Who may read a dataset, and which ones are public (DS-2).
+dataset_access = service_proxy("DatasetAccessPolicy")
 
 
 def _ratable_or_error(dataset_id):
-    dataset = dataset_service.get_or_404(dataset_id)
-    if not dataset.ds_meta_data or not dataset.ds_meta_data.dataset_doi:
+    # A dataset the caller may not read is not there (404); one they may
+    # read but nobody else may, a draft of their own, is not rated yet.
+    dataset = dataset_access.readable_or_404(dataset_service.get_or_404(dataset_id))
+    if not dataset_access.is_public(dataset):
         return None, (
             jsonify({"error": "Only published datasets (with a DOI) can be rated."}),
             403,
