@@ -48,7 +48,7 @@ translations = []
 docker     = []
 
 [tool.splent.contract.requires]
-features = ["auth", "dataset"]
+features = ["auth", "dataset>=0.4.0"]
 env_vars = []
 signals  = []
 
