@@ -18,6 +18,11 @@ class RatingService(BaseService):
     def _root_id(dataset) -> int:
         return dataset.version_root().id
 
+    def best_rated(self, limit: int = 5) -> list:
+        """The public datasets with the best net score: dataset's home
+        order "rating" (DATASET_HOME_ORDER)."""
+        return self.repository.best_rated(limit)
+
     def rating_counts(self, dataset) -> dict:
         """Just the like/dislike counts for a dataset's lineage (no user vote).
         Exposed to templates as the `dataset_rating_counts` global."""

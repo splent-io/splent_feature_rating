@@ -14,6 +14,15 @@ product starts. What this feature provides and requires is listed in the
 splent feature:add splent_feature_rating
 ```
 
+## The best rated first on the home page
+
+dataset's home section puts first the datasets `DATASET_HOME_ORDER` says,
+and `rating`, the best rated, is this feature's: it registers that order
+(dataset's `register_home_order`, dataset 0.6.0 and later), the public
+datasets with the best net score among those with a vote. The SPL's model
+asks `home_most_rated => rating`, so a product that chooses it has this
+feature.
+
 ## Develop
 
 ```bash

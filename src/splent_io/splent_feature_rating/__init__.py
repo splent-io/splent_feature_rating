@@ -17,6 +17,18 @@ def init_feature(app):
             return {"likes": 0, "dislikes": 0}
 
     app.add_template_global(dataset_rating_counts, name="dataset_rating_counts")
+    _register_home_order()
+
+
+def _register_home_order():
+    """The best rated first, the home order "rating" of dataset
+    (DATASET_HOME_ORDER), which the votes are this feature's to give. A
+    dataset older than its home orders (0.6.0) ranks its home by itself."""
+    try:
+        from splent_io.splent_feature_dataset.home import register_home_order
+    except ImportError:
+        return
+    register_home_order("rating", lambda limit: RatingService().best_rated(limit))
 
 
 def inject_context_vars(app):

@@ -104,3 +104,29 @@ def test_set_vote_announces_every_version_of_the_lineage(
         dataset_rated.disconnect(listener)
 
     assert sorted(seen) == sorted([v1.id, v2.id])
+
+
+def test_the_best_rated_come_first(clean_database, make_user, make_dataset):
+    """dataset's home order "rating" (DATASET_HOME_ORDER)."""
+    ada, bob = make_user(), make_user("bob@example.com")
+    loved = make_dataset(ada, doi="10.1/loved", title="Loved")
+    disliked = make_dataset(ada, doi="10.1/disliked", title="Disliked")
+    make_dataset(ada, doi="10.1/unrated", title="Unrated")
+    draft = make_dataset(ada, doi=None, title="Draft")
+    for voter in (ada, bob):
+        RatingService().set_vote(loved, voter, "like")
+        RatingService().set_vote(draft, voter, "like")
+    RatingService().set_vote(disliked, bob, "dislike")
+
+    best = [dataset.ds_meta_data.title for dataset in RatingService().best_rated()]
+
+    # Only what has a vote, and only what anyone may read.
+    assert best == ["Loved", "Disliked"]
+
+
+def test_the_best_rated_are_dataset_home_order(test_app):
+    home = pytest.importorskip("splent_io.splent_feature_dataset.home")
+    if not hasattr(home, "register_home_order"):
+        pytest.skip("this dataset has no home orders")
+
+    assert "rating" in home._orders

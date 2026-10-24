@@ -1,5 +1,5 @@
 from splent_framework.repositories.BaseRepository import BaseRepository
-from sqlalchemy import func
+from sqlalchemy import case, func
 
 from splent_io.splent_feature_rating.models import DatasetRating
 
@@ -41,3 +41,22 @@ class DatasetRatingRepository(BaseRepository):
         for dataset_id, is_like, count in rows:
             result[dataset_id]["likes" if is_like else "dislikes"] = int(count)
         return result
+
+    def best_rated(self, limit: int = 5) -> list:
+        """The public datasets with the best net score (likes - dislikes),
+        among those with a vote, the newest first between equals. The
+        votes are the lineage root's, so a dataset here is a root."""
+        from splent_io.splent_feature_dataset.access import DatasetAccessPolicy
+        from splent_io.splent_feature_dataset.models import DataSet
+
+        net = func.sum(case((DatasetRating.is_like, 1), else_=-1))
+        return [
+            dataset
+            for dataset, _ in self.session.query(DataSet, net)
+            .join(DatasetRating, DatasetRating.dataset_id == DataSet.id)
+            .filter(DatasetAccessPolicy.public_clause())
+            .group_by(DataSet.id)
+            .order_by(net.desc(), DataSet.created_at.desc(), DataSet.id.desc())
+            .limit(limit)
+            .all()
+        ]
