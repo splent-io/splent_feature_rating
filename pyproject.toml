@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_rating"
-version = "0.5.0"
+version = "0.6.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -60,6 +60,16 @@ templates = []
 models    = ["DatasetRating"]
 hooks     = ["dataset.view.meta"]
 routes    = true
+
+[tool.splent.contract.frontend]
+entries  = ["rating"]
+peers    = { "bootstrap" = "^5.2.0" }
+shell    = { "bootstrap-css" = "^5.2.0", "icons" = "feather" }
+provides = {}
+consumes = {}
+csp      = {}
+bundled  = { "webpack" = "5.112.2 MIT" }
+manifest_sha256 = "0e8fbbed415579d851e0b2d8755f7034064273c8d570f62833596d845e97b635"
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.
