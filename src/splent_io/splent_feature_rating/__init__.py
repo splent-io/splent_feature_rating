@@ -80,7 +80,7 @@ def _register_panels(config):
     slots.register_top(
         "best_rated",
         _l("Best rated datasets"),
-        lambda limit: RatingService().ranked(limit),
+        lambda context, limit: RatingService().ranked(limit),
         value_label=_l("Score"),
         icon="trending-up",
         badge="text-bg-success",
@@ -90,7 +90,7 @@ def _register_panels(config):
         slots.register_top(
             "worst_rated",
             _l("Worst rated datasets"),
-            lambda limit: RatingService().ranked(limit, worst=True),
+            lambda context, limit: RatingService().ranked(limit, worst=True),
             value_label=_l("Score"),
             icon="trending-down",
             badge="text-bg-danger",

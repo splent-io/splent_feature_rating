@@ -105,3 +105,23 @@ def test_the_defaults_follow_d17():
 
     assert config["RATING_ALLOW_DISLIKE"] is True
     assert config["RATING_WORST_RATED_PANEL"] is False
+
+
+def test_the_panels_take_the_dashboards_context_and_a_limit(registry, monkeypatch):
+    """statistics' slots call a table's rows with its context and a limit."""
+    from splent_io.splent_feature_rating.services import RatingService
+
+    asked = []
+    monkeypatch.setattr(
+        RatingService,
+        "ranked",
+        lambda self, limit, worst=False: asked.append((limit, worst)),
+    )
+    splent_feature_rating._register_panels(
+        {"RATING_ALLOW_DISLIKE": True, "RATING_WORST_RATED_PANEL": True}
+    )
+
+    registry.tops["best_rated"](object(), 5)
+    registry.tops["worst_rated"](object(), 3)
+
+    assert asked == [(5, False), (3, True)]
