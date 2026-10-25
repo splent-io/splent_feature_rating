@@ -175,3 +175,32 @@ def test_the_net_score_of_a_lineage(clean_database, make_user, make_dataset):
     RatingService().set_vote(v2, bob, "dislike")
 
     assert RatingService().net_score(v2) == RatingService().net_score(v1) == 0
+
+
+def test_the_product_s_explore_and_statistics_read_the_votes(
+    test_client, make_user, make_dataset
+):
+    """With an explore and a statistics that have registries, the votes are
+    a facet and an order of the one and a panel of the other, and the
+    dashboard draws it."""
+    explore = pytest.importorskip("splent_io.splent_feature_explore.facets")
+    slots = pytest.importorskip("splent_io.splent_feature_statistics.slots")
+    if not hasattr(explore, "register_sort"):
+        pytest.skip("this explore has no orders")
+    if slots.get_top("best_rated") is None:
+        pytest.skip("this statistics has none of rating's slots")
+
+    assert explore.get_sort("most_liked") is not None
+    assert explore.get_facet("net_likes").field == "net_likes"
+    assert slots.get_top("worst_rated") is None  # D17
+    with test_client.application.app_context():
+        owner = make_user("owner@example.com")
+        loved = make_dataset(owner, doi="10.1/loved", title="Loved")
+        for i in range(3):
+            RatingService().set_vote(loved, make_user(f"v{i}@example.com"), "like")
+
+    body = test_client.get("/statistics").get_data(as_text=True)
+
+    assert "Best rated datasets" in body and "Worst rated datasets" not in body
+    table = body[body.index("Best rated datasets") :]
+    assert "Loved" in table[: table.index("</table>")]
