@@ -189,6 +189,13 @@ def test_the_product_s_explore_and_statistics_read_the_votes(
         pytest.skip("this explore has no orders")
     if slots.get_top("best_rated") is None:
         pytest.skip("this statistics has none of rating's slots")
+    # The neutral app can import statistics, which rating's contract names
+    # as optional, without loading it, and then has no dashboard to draw.
+    if not any(
+        rule.rule == "/statistics"
+        for rule in test_client.application.url_map.iter_rules()
+    ):
+        pytest.skip("the app does not load statistics")
 
     assert explore.get_sort("most_liked") is not None
     assert explore.get_facet("net_likes").field == "net_likes"
