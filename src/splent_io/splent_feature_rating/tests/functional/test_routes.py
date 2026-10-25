@@ -76,7 +76,22 @@ def test_view_page_embeds_the_rating_widget(test_client, make_user, make_dataset
     body = test_client.get("/doi/10.1234/test1/").data.decode()
 
     assert 'id="dataset-rating"' in body
-    assert "X-CSRFToken" in body  # the vote posts with the token
+    assert 'data-csrf-token="' in body  # the vote posts with the token
+
+
+def test_the_widget_runs_the_bundle_and_no_inline_script(
+    test_client, make_user, make_dataset
+):
+    """SD-01: the widget's script is the feature's bundle, a module that
+    takes Bootstrap from the shell (a peerDependency)."""
+    _published(test_client, make_user, make_dataset)
+
+    body = test_client.get("/doi/10.1234/test1/").data.decode()
+    widget = body[body.index('id="dataset-rating"') :]
+    widget = widget[: widget.index("</script>")]
+
+    assert '<script type="module" src="/rating/dist/rating.bundle.js' in widget
+    assert "<script>" not in widget
 
 
 def test_the_widget_draws_feather_thumbs_and_names_each_vote(
@@ -86,7 +101,7 @@ def test_the_widget_draws_feather_thumbs_and_names_each_vote(
 
     body = test_client.get("/doi/10.1234/test1/").data.decode()
     widget = body[body.index('id="dataset-rating"') :]
-    widget = widget[: widget.index("<script>")]
+    widget = widget[: widget.index("<script")]
 
     assert 'data-feather="thumbs-up"' in widget
     assert 'data-feather="thumbs-down"' in widget
@@ -137,7 +152,7 @@ def test_a_hub_without_dislikes_refuses_one_and_draws_none(
     body = test_client.get("/doi/10.1234/test1/").data.decode()
     widget = body[body.index('id="dataset-rating"') :]
     assert 'data-vote="like"' in widget
-    assert 'data-vote="dislike"' not in widget[: widget.index("<script>")]
+    assert 'data-vote="dislike"' not in widget[: widget.index("<script")]
 
 
 def test_dislikes_are_taken_by_default(test_client, make_user, make_dataset, login):

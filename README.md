@@ -41,6 +41,26 @@ documents (`likes`, `dislikes`, `net_likes`), which its result cards read,
 and the most liked first is one of its orders. Neither feature names
 rating: both read what rating registers.
 
+## Frontend
+
+The widget's script is `assets/js/scripts.js`, an ES module the SPLENT
+toolchain builds into `assets/dist/rating.bundle.js` (entry `rating`, type
+`module`), which `rating/_rating_widget.html` loads with
+`<script type="module">`. It ships no library of its own: Bootstrap's
+`Tooltip` is the shell's, imported from `bootstrap`, which is a
+`peerDependency` in `frontend/package.json` (`^5.2.0`) and becomes
+`window.bootstrap` in the bundle. The template uses the shell's CSS and its
+feather icons too, declared in `splent.shell`, so `product:validate` checks
+that the product's shell provides all three. What the page knows (the
+dataset, the caller, the CSRF token) reaches the script in `data-*`
+attributes of the widget, and the template has no inline script.
+
+```bash
+splent feature:compile rating            # build it once, in development mode
+splent feature:compile rating --watch    # again on every change
+splent feature:compile rating --verify   # the files match assets/meta/manifest.json
+```
+
 ## Develop
 
 ```bash
