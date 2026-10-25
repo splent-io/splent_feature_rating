@@ -23,6 +23,24 @@ datasets with the best net score among those with a vote. The SPL's model
 asks `home_most_rated => rating`, so a product that chooses it has this
 feature.
 
+## Dislikes, owners and the panels
+
+A reader likes or dislikes a published dataset, and the vote counts for
+every version of its lineage. Its owner sees the counts and cannot vote
+(DC-9). `RATING_ALLOW_DISLIKE = false` takes dislikes away: the widget has
+no dislike and the API answers one with a 400.
+
+When the product has statistics, rating fills two of its panels: the best
+rated datasets, and the worst rated when `RATING_WORST_RATED_PANEL = true`
+(D17: off by default, and never without dislikes). A dataset stands in them
+with `RATING_PANEL_MIN_VOTES` votes or more (3), the best above zero and the
+worst below it.
+
+When the product has explore (0.5.0 or later), the votes are facets of its
+documents (`likes`, `dislikes`, `net_likes`), which its result cards read,
+and the most liked first is one of its orders. Neither feature names
+rating: both read what rating registers.
+
 ## Develop
 
 ```bash

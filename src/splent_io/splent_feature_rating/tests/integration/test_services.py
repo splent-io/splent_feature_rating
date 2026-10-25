@@ -130,3 +130,48 @@ def test_the_best_rated_are_dataset_home_order(test_app):
         pytest.skip("this dataset has no home orders")
 
     assert "rating" in home._orders
+
+
+def _votes(dataset, voters, vote):
+    for voter in voters:
+        RatingService().set_vote(dataset, voter, vote)
+
+
+def test_the_panels_rank_what_has_enough_votes(
+    clean_database, make_user, make_dataset, monkeypatch
+):
+    """statistics' best and worst rated (DC-9): a dataset needs
+    RATING_PANEL_MIN_VOTES votes, the best are above zero and the worst
+    below it."""
+    from flask import current_app
+
+    monkeypatch.setitem(current_app.config, "RATING_PANEL_MIN_VOTES", 2)
+    owner = make_user("owner@example.com")
+    voters = [make_user(f"v{i}@example.com") for i in range(3)]
+    loved = make_dataset(owner, doi="10.1/loved", title="Loved")
+    liked_once = make_dataset(owner, doi="10.1/once", title="Once")
+    hated = make_dataset(owner, doi="10.1/hated", title="Hated")
+    split = make_dataset(owner, doi="10.1/split", title="Split")
+    _votes(loved, voters, "like")
+    _votes(liked_once, voters[:1], "like")
+    _votes(hated, voters[:2], "dislike")
+    _votes(split, voters[:1], "like")
+    _votes(split, voters[1:2], "dislike")
+
+    best = [(d.ds_meta_data.title, net) for d, net in RatingService().ranked()]
+    worst = [
+        (d.ds_meta_data.title, net) for d, net in RatingService().ranked(worst=True)
+    ]
+
+    assert best == [("Loved", 3)]
+    assert worst == [("Hated", -2)]
+
+
+def test_the_net_score_of_a_lineage(clean_database, make_user, make_dataset):
+    owner, ada, bob = make_user("owner@example.com"), make_user(), make_user("b@x.org")
+    v1 = make_dataset(owner, doi="10.1/v1")
+    v2 = make_dataset(owner, doi="10.1/v2", origin=v1)
+    RatingService().set_vote(v1, ada, "like")
+    RatingService().set_vote(v2, bob, "dislike")
+
+    assert RatingService().net_score(v2) == RatingService().net_score(v1) == 0

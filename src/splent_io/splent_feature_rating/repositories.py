@@ -42,6 +42,32 @@ class DatasetRatingRepository(BaseRepository):
             result[dataset_id]["likes" if is_like else "dislikes"] = int(count)
         return result
 
+    def ranked(self, limit: int, *, worst: bool = False, min_votes: int = 1) -> list:
+        """(dataset, net score) of the public datasets with at least
+        ``min_votes`` votes: the best scores first, above zero, or with
+        ``worst`` the lowest, below zero. The votes are the lineage root's,
+        so a dataset here is a root; the newest first between equals."""
+        from splent_io.splent_feature_dataset.access import DatasetAccessPolicy
+        from splent_io.splent_feature_dataset.models import DataSet
+
+        net = func.sum(case((DatasetRating.is_like, 1), else_=-1))
+        return [
+            (dataset, int(score))
+            for dataset, score in self.session.query(DataSet, net)
+            .join(DatasetRating, DatasetRating.dataset_id == DataSet.id)
+            .filter(DatasetAccessPolicy.public_clause())
+            .group_by(DataSet.id)
+            .having(func.count(DatasetRating.id) >= min_votes)
+            .having(net < 0 if worst else net > 0)
+            .order_by(
+                net.asc() if worst else net.desc(),
+                DataSet.created_at.desc(),
+                DataSet.id.desc(),
+            )
+            .limit(limit)
+            .all()
+        ]
+
     def best_rated(self, limit: int = 5) -> list:
         """The public datasets with the best net score (likes - dislikes),
         among those with a vote, the newest first between equals. The

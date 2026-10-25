@@ -1,5 +1,6 @@
 import logging
 
+from splent_framework.params import param
 from splent_framework.services.BaseService import BaseService
 
 from splent_io.splent_feature_rating.repositories import DatasetRatingRepository
@@ -22,6 +23,21 @@ class RatingService(BaseService):
         """The public datasets with the best net score: dataset's home
         order "rating" (DATASET_HOME_ORDER)."""
         return self.repository.best_rated(limit)
+
+    def ranked(self, limit: int = 5, *, worst: bool = False) -> list:
+        """The panels of statistics' dashboard: (dataset, net score) of the
+        best rated public datasets, or the worst rated, among those with at
+        least RATING_PANEL_MIN_VOTES votes, so one vote does not make a
+        ranking (DC-9)."""
+        return self.repository.ranked(
+            limit, worst=worst, min_votes=param("rating", "RATING_PANEL_MIN_VOTES")
+        )
+
+    def net_score(self, dataset) -> int:
+        """Likes minus dislikes of a dataset's lineage: the most liked first
+        of explore."""
+        counts = self.rating_counts(dataset)
+        return counts["likes"] - counts["dislikes"]
 
     def rating_counts(self, dataset) -> dict:
         """Just the like/dislike counts for a dataset's lineage (no user vote).

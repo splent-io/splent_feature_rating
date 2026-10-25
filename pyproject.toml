@@ -11,7 +11,8 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-
+    # param(), which reads the parameters of [tool.splent.config_schema].
+    "splent_framework>=1.22.0",
 ]
 
 [tool.setuptools]
@@ -49,6 +50,7 @@ docker     = []
 
 [tool.splent.contract.requires]
 features = ["auth", "dataset>=0.4.0"]
+features_optional = ["explore", "statistics"]
 env_vars = []
 signals  = []
 
@@ -74,3 +76,19 @@ routes    = true
 # becomes a comma separated string. Keys ending in _HOST_PORT get the
 # product's port offset, so two products can run at once.
 [tool.splent.config]
+# Whether a reader may dislike a dataset, besides liking it (D17: yes).
+# Without it the widget has no dislike and the API refuses one; the votes
+# already cast stay counted.
+RATING_ALLOW_DISLIKE = true
+# The worst rated datasets on statistics' dashboard (D17: off). A public
+# ranking of the worst rated reads as a judgement of their authors; a
+# product turns it on deliberately, and never without dislikes.
+RATING_WORST_RATED_PANEL = false
+# How many votes a dataset needs to stand in the best and the worst rated
+# panels, so one vote does not make a ranking (DC-9).
+RATING_PANEL_MIN_VOTES = 3
+
+[tool.splent.config_schema]
+RATING_ALLOW_DISLIKE = { type = "bool", bind = "derivation", help = "Whether readers may dislike a dataset." }
+RATING_WORST_RATED_PANEL = { type = "bool", bind = "derivation", help = "Whether statistics' dashboard shows the worst rated datasets." }
+RATING_PANEL_MIN_VOTES = { type = "int", min = 1, max = 1000, bind = "derivation", help = "Votes a dataset needs to stand in the best and worst rated panels." }

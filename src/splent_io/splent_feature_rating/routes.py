@@ -1,5 +1,6 @@
 from flask import jsonify, request
 from flask_login import current_user
+from splent_framework.params import param
 from splent_framework.services.service_locator import service_proxy
 
 from splent_io.splent_feature_auth.decorators import login_required
@@ -38,9 +39,16 @@ def set_rating(dataset_id):
     if error:
         return error
 
+    # Its owner's vote would be the owner's own praise (DC-9, DM-8).
+    if dataset.user_id == current_user.id:
+        return jsonify({"error": "You cannot rate your own dataset."}), 403
+
     payload = request.get_json(silent=True) or request.form
     vote = (payload.get("vote") or "").strip().lower()
-    if vote not in {"like", "dislike", "none"}:
-        return jsonify({"error": "vote must be 'like', 'dislike' or 'none'"}), 400
+    votes = {"like", "none"} | (
+        {"dislike"} if param("rating", "RATING_ALLOW_DISLIKE") else set()
+    )
+    if vote not in votes:
+        return jsonify({"error": f"vote must be one of {sorted(votes)}"}), 400
 
     return jsonify(rating_service.set_vote(dataset, current_user, vote))
