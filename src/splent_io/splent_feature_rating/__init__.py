@@ -41,7 +41,9 @@ def _register_facets(config):
     most liked first among the orders the search offers (the framework's
     search registry, which explore and the search feature read)."""
     from splent_framework.search import (
+        RANGE,
         integer,
+        register_search_facet,
         register_search_field,
         register_search_sort,
     )
@@ -58,7 +60,18 @@ def _register_facets(config):
         integer(),
         value=lambda dataset: RatingService().net_score(dataset),
     )
-    register_search_sort("most_liked", _l("Most liked"), ("net_likes", "desc"), order=30)
+    register_search_sort(
+        "most_liked", _l("Most liked"), ("net_likes", "desc"), order=30
+    )
+    register_search_facet(
+        "likes",
+        _l("Likes"),
+        field="likes",
+        kind=RANGE,
+        sources=("dataset",),
+        group=_l("Popularity"),
+        order=62,
+    )
 
 
 def _register_panels(config):

@@ -177,16 +177,18 @@ def test_the_net_score_of_a_lineage(clean_database, make_user, make_dataset):
     assert RatingService().net_score(v2) == RatingService().net_score(v1) == 0
 
 
-def test_the_product_s_explore_and_statistics_read_the_votes(
+def test_the_product_s_search_and_statistics_read_the_votes(
     test_client, make_user, make_dataset
 ):
-    """With an explore and a statistics that have registries, the votes are
-    a facet and an order of the one and a panel of the other, and the
-    dashboard draws it."""
-    explore = pytest.importorskip("splent_io.splent_feature_explore.facets")
+    """The votes are fields, a facet and an order of the framework's search,
+    and a panel of a statistics that has slots, which the dashboard draws."""
+    from splent_framework.search import (
+        get_search_facet,
+        get_search_fields,
+        get_search_sort,
+    )
+
     slots = pytest.importorskip("splent_io.splent_feature_statistics.slots")
-    if not hasattr(explore, "register_sort"):
-        pytest.skip("this explore has no orders")
     if slots.get_top("best_rated") is None:
         pytest.skip("this statistics has none of rating's slots")
     # The neutral app can import statistics, which rating's contract names
@@ -197,8 +199,9 @@ def test_the_product_s_explore_and_statistics_read_the_votes(
     ):
         pytest.skip("the app does not load statistics")
 
-    assert explore.get_sort("most_liked") is not None
-    assert explore.get_facet("net_likes").field == "net_likes"
+    assert get_search_sort("most_liked") is not None
+    assert "net_likes" in get_search_fields("dataset")
+    assert get_search_facet("likes").field == "likes"
     assert slots.get_top("worst_rated") is None  # D17
     with test_client.application.app_context():
         owner = make_user("owner@example.com")
