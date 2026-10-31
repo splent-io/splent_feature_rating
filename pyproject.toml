@@ -37,7 +37,7 @@ commands   = []
 hooks      = ["dataset.view.meta"]
 services   = ["RatingService"]
 signals    = ["dataset-rated"]
-translations = []
+translations = ["es"]
 docker     = []
 
 [tool.splent.contract.requires]

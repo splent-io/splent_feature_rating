@@ -1,5 +1,7 @@
 """Functional tests for splent_feature_rating (ported from uvlhub)."""
 
+from pathlib import Path
+
 import pytest
 
 OWNER = "owner@example.com"
@@ -71,12 +73,14 @@ def test_an_unknown_vote_value_is_rejected(test_client, make_user, make_dataset,
 
 
 def test_view_page_embeds_the_rating_widget(test_client, make_user, make_dataset):
-    _published(test_client, make_user, make_dataset)
+    dataset_id = _published(test_client, make_user, make_dataset)
 
     body = test_client.get("/doi/10.1234/test1/").data.decode()
 
     assert 'id="dataset-rating"' in body
-    assert 'data-csrf-token="' in body  # the vote posts with the token
+    # The vote goes through SPLENT.json, which posts the page's CSRF token,
+    # to the address the template names.
+    assert f'data-url="/datasets/{dataset_id}/rating"' in body
 
 
 def test_the_widget_runs_the_bundle_and_no_inline_script(
@@ -165,3 +169,22 @@ def test_dislikes_are_taken_by_default(test_client, make_user, make_dataset, log
     )
 
     assert answer.get_json()["dislikes"] == 1
+
+
+SCRIPT = Path(__file__).resolve().parents[2] / "assets" / "js" / "scripts.js"
+
+
+def test_the_widget_takes_its_words_from_the_template(
+    test_client, make_user, make_dataset
+):
+    """They were English in the script, whatever the page's language; the
+    template translates them and hands them over in data-text-*."""
+    _published(test_client, make_user, make_dataset)
+
+    body = test_client.get("/doi/10.1234/test1/").data.decode()
+    widget = body[body.index('id="dataset-rating"') :]
+    widget = widget[: widget.index("<script")]
+
+    assert 'data-text-failed="Could not save your vote. Try again."' in widget
+    assert 'data-text-sign-in-to-vote="Sign in to vote"' in widget
+    assert "Could not save your vote" not in SCRIPT.read_text()

@@ -6,25 +6,31 @@
 <div class="mb-4"
      id="dataset-rating"
      data-dataset-id="{{ dataset.id }}"
+     data-url="{{ url_for('rating.get_rating', dataset_id=dataset.id) }}"
      data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}"
      data-own="{{ 'true' if own else 'false' }}"
-     data-csrf-token="{{ csrf_token() }}">
-    <label class="form-label small fw-bold text-muted text-uppercase mb-2">Community rating</label>
+     data-login-url="{{ url_for('auth.login', next=request.path) if has_endpoint('auth.login') else '' }}"
+     data-text-own="{{ _('Others rate your dataset; you cannot rate it yourself.') }}"
+     data-text-sign-in="{{ _('Sign in') }}"
+     data-text-to-vote="{{ _('to vote.') }}"
+     data-text-sign-in-to-vote="{{ _('Sign in to vote') }}"
+     data-text-failed="{{ _('Could not save your vote. Try again.') }}">
+    <label class="form-label small fw-bold text-muted text-uppercase mb-2">{{ _('Community rating') }}</label>
     <div class="d-flex align-items-center gap-2">
         {# Besides its icon a button shows only its count, so it names its
            vote in hidden text: an aria-label would hide the count from a
            screen reader, and the tooltip takes aria-describedby for itself. #}
         <button type="button" class="btn btn-sm btn-light rating-btn d-flex align-items-center gap-1"
-                data-vote="like" title="Like this dataset" data-bs-toggle="tooltip" aria-pressed="false">
+                data-vote="like" title="{{ _('Like this dataset') }}" data-bs-toggle="tooltip" aria-pressed="false">
             {{ icon('thumbs-up', size=24) }}
-            <span class="visually-hidden">Like this dataset, likes:</span>
+            <span class="visually-hidden">{{ _('Like this dataset, likes:') }}</span>
             <span class="rating-like-count">0</span>
         </button>
         {% if dislikes_allowed %}
         <button type="button" class="btn btn-sm btn-light rating-btn d-flex align-items-center gap-1"
-                data-vote="dislike" title="Dislike this dataset" data-bs-toggle="tooltip" aria-pressed="false">
+                data-vote="dislike" title="{{ _('Dislike this dataset') }}" data-bs-toggle="tooltip" aria-pressed="false">
             {{ icon('thumbs-down', size=24) }}
-            <span class="visually-hidden">Dislike this dataset, dislikes:</span>
+            <span class="visually-hidden">{{ _('Dislike this dataset, dislikes:') }}</span>
             <span class="rating-dislike-count">0</span>
         </button>
         {% endif %}

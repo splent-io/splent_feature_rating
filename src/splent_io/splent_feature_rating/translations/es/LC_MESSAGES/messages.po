@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-31 11:22+0000\n"
+"POT-Creation-Date: 2026-10-31 17:44+0000\n"
 "PO-Revision-Date: 2026-10-31 11:23+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -42,4 +42,44 @@ msgstr "Puntuación"
 #: src/splent_io/splent_feature_rating/__init__.py:97
 msgid "Worst rated datasets"
 msgstr "Datasets peor valorados"
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:13
+msgid "Others rate your dataset; you cannot rate it yourself."
+msgstr "Tu dataset lo valoran los demás; tú no puedes valorarlo."
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:14
+msgid "Sign in"
+msgstr "Inicia sesión"
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:15
+msgid "to vote."
+msgstr "para votar."
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:16
+msgid "Sign in to vote"
+msgstr "Inicia sesión para votar"
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:17
+msgid "Could not save your vote. Try again."
+msgstr "No se ha podido guardar tu voto. Inténtalo de nuevo."
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:18
+msgid "Community rating"
+msgstr "Valoración de la comunidad"
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:24
+msgid "Like this dataset"
+msgstr "Me gusta este dataset"
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:26
+msgid "Like this dataset, likes:"
+msgstr "Me gusta este dataset. Votos a favor:"
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:31
+msgid "Dislike this dataset"
+msgstr "No me gusta este dataset"
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:33
+msgid "Dislike this dataset, dislikes:"
+msgstr "No me gusta este dataset. Votos en contra:"
 

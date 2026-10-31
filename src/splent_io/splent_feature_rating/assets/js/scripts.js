@@ -1,7 +1,9 @@
 // The like/dislike widget of a published dataset (rating/_rating_widget.html):
-// it reads the counts and the caller's vote, and sends a vote, from
-// /datasets/<id>/rating. What the page knows (the dataset, whether the
-// caller signed in or owns it, the CSRF token) comes in data-* attributes.
+// it reads the counts and the caller's vote, and sends a vote, from the
+// widget's data-url. What the page knows (the address, whether the caller
+// signed in or owns it, where to sign in, the words in the page's language)
+// comes in data-* attributes, and the calls go through SPLENT.json, which
+// sends the page's CSRF token.
 //
 // Bootstrap is the shell's (a peerDependency, window.bootstrap). The bundle
 // is a module, so it runs once the page is parsed, after the shell's script.
@@ -10,11 +12,10 @@ import { Tooltip } from "bootstrap";
 const box = document.getElementById("dataset-rating");
 
 if (box) {
-    const datasetId = box.dataset.datasetId;
     const authed = box.dataset.authenticated === "true";
     const own = box.dataset.own === "true";
-    const csrfToken = box.dataset.csrfToken;
-    const url = `/datasets/${datasetId}/rating`;
+    const url = box.dataset.url;
+    const text = box.dataset;
     const likeBtn = box.querySelector('[data-vote="like"]');
     const dislikeBtn = box.querySelector('[data-vote="dislike"]');
     const likeCount = box.querySelector(".rating-like-count");
@@ -42,11 +43,15 @@ if (box) {
         return null;
     }
 
-    fetch(url, { credentials: "same-origin" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((state) => {
-            if (state) paint(state);
-        });
+    // The page script (splent-ui.js, deferred at the end of the page) has
+    // run by DOMContentLoaded; this module may run before it.
+    function load() {
+        window.SPLENT.json(url)
+            .then(paint)
+            .catch(() => {});
+    }
+    if (window.SPLENT?.json) load();
+    else document.addEventListener("DOMContentLoaded", load, { once: true });
 
     // Flash a tooltip with `message` over `btn`, restoring its previous title after.
     function flashTooltip(btn, message) {
@@ -61,33 +66,28 @@ if (box) {
     }
 
     if (own) {
-        hint.textContent = "Others rate your dataset; you cannot rate it yourself.";
+        hint.textContent = text.textOwn;
         buttons.forEach((btn) => {
             btn.disabled = true;
         });
     } else if (!authed) {
-        const signIn = document.createElement("a");
-        signIn.href = "/login";
-        signIn.textContent = "Sign in";
-        hint.replaceChildren(signIn, " to vote.");
-        buttons.forEach((btn) => btn.addEventListener("click", () => flashTooltip(btn, "Sign in to vote")));
+        if (box.dataset.loginUrl) {
+            const signIn = document.createElement("a");
+            signIn.href = box.dataset.loginUrl;
+            signIn.textContent = text.textSignIn;
+            hint.replaceChildren(signIn, " ", text.textToVote);
+        }
+        buttons.forEach((btn) => btn.addEventListener("click", () => flashTooltip(btn, text.textSignInToVote)));
     } else {
         buttons.forEach((btn) =>
             btn.addEventListener("click", () => {
                 const clicked = btn.dataset.vote;
                 const vote = currentVote() === clicked ? "none" : clicked; // click again to undo
                 buttons.forEach((b) => (b.disabled = true));
-                fetch(url, {
-                    method: "POST",
-                    credentials: "same-origin",
-                    // SPLENT protects every POST.
-                    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-                    body: JSON.stringify({ vote }),
-                })
-                    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+                window.SPLENT.json(url, { method: "POST", body: { vote } })
                     .then(paint)
                     .catch(() => {
-                        hint.textContent = "Could not save your vote. Try again.";
+                        hint.textContent = text.textFailed;
                     })
                     .finally(() => buttons.forEach((b) => (b.disabled = false)));
             })
