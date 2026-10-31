@@ -1,7 +1,7 @@
-"""What rating registers in the features that read the votes, when the
-product has them: the votes and the most liked first in explore, and the
-best and worst rated panels in statistics (D17). Each is a stand-in here,
-so the registrations are tested whichever release of them a product pins."""
+"""What rating registers: the votes on the search's documents of the
+datasets and the most liked first among its orders (the framework's search
+registry), and the best and worst rated panels in statistics (D17), a
+stand-in here so the panels are tested whichever release a product pins."""
 
 import importlib
 from types import SimpleNamespace
@@ -12,16 +12,10 @@ from splent_io import splent_feature_rating
 
 
 class Registry(SimpleNamespace):
-    """A stand-in for explore's facets and statistics' slots."""
+    """A stand-in for statistics' slots."""
 
     def __init__(self):
-        super().__init__(facets={}, sorts={}, tops={})
-
-    def register_facet(self, key, label, *, field, dataset_value=None, **kwargs):
-        self.facets[key] = field
-
-    def register_sort(self, key, label, *clauses, order=100):
-        self.sorts[key] = clauses
+        super().__init__(tops={})
 
     def register_top(self, key, title, rows, **kwargs):
         self.tops[key] = rows
@@ -33,10 +27,7 @@ def registry(monkeypatch):
     real = importlib.import_module
 
     def import_module(name, *args):
-        if name in (
-            "splent_io.splent_feature_explore.facets",
-            "splent_io.splent_feature_statistics.slots",
-        ):
+        if name == "splent_io.splent_feature_statistics.slots":
             return fake
         return real(name, *args)
 
@@ -44,23 +35,32 @@ def registry(monkeypatch):
     return fake
 
 
-def test_the_votes_are_explores_facets_and_the_most_liked_an_order(registry):
+@pytest.fixture
+def search_registry():
+    from splent_framework.search import clear_search_sources
+
+    clear_search_sources()
+    yield
+    clear_search_sources()
+
+
+def test_the_votes_are_fields_of_the_datasets_and_the_most_liked_an_order(
+    search_registry,
+):
+    from splent_framework.search import get_search_fields, get_search_sort
+
     splent_feature_rating._register_facets({"RATING_ALLOW_DISLIKE": True})
 
-    assert registry.facets == {
-        "likes": "likes",
-        "dislikes": "dislikes",
-        "net_likes": "net_likes",
-    }
-    assert registry.sorts == {
-        "most_liked": ({"net_likes": {"order": "desc", "missing": "_last"}},)
-    }
+    assert {"likes", "dislikes", "net_likes"} <= set(get_search_fields("dataset"))
+    assert get_search_sort("most_liked").clauses == (("net_likes", "desc"),)
 
 
-def test_without_dislikes_there_is_no_dislikes_facet(registry):
+def test_without_dislikes_there_is_no_dislikes_field(search_registry):
+    from splent_framework.search import get_search_fields
+
     splent_feature_rating._register_facets({"RATING_ALLOW_DISLIKE": False})
 
-    assert "dislikes" not in registry.facets
+    assert "dislikes" not in get_search_fields("dataset")
 
 
 def test_the_worst_rated_panel_is_off_unless_the_product_turns_it_on(registry):
@@ -82,16 +82,6 @@ def test_no_worst_rated_panel_without_dislikes(registry):
     )
 
     assert set(registry.tops) == {"best_rated"}
-
-
-def test_an_explore_without_orders_gets_nothing(monkeypatch):
-    """explore 0.4.0 read the votes itself and had no registry of orders."""
-    old = SimpleNamespace(register_facet=pytest.fail)
-    monkeypatch.setattr(
-        splent_feature_rating.importlib, "import_module", lambda name, *a: old
-    )
-
-    splent_feature_rating._register_facets({"RATING_ALLOW_DISLIKE": True})
 
 
 def test_the_defaults_follow_d17():

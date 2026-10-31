@@ -37,36 +37,28 @@ def _register_home_order():
 
 
 def _register_facets(config):
-    """The votes, on explore's document of each lineage, and the most
-    liked first among its orders. explore is optional, and a release of it
-    older than 0.5.0 read the votes itself and has no orders to register."""
-    try:
-        explore = importlib.import_module("splent_io.splent_feature_explore.facets")
-    except ImportError:
-        return
-    if not hasattr(explore, "register_sort"):
-        return
+    """The votes, on the search's document of each dataset lineage, and the
+    most liked first among the orders the search offers (the framework's
+    search registry, which explore and the search feature read)."""
+    from splent_framework.search import (
+        integer,
+        register_search_field,
+        register_search_sort,
+    )
 
     def count(key):
         return lambda dataset: RatingService().rating_counts(dataset)[key]
 
-    explore.register_facet("likes", None, field="likes", dataset_value=count("likes"))
+    register_search_field("dataset", "likes", integer(), value=count("likes"))
     if config.get("RATING_ALLOW_DISLIKE"):
-        explore.register_facet(
-            "dislikes", None, field="dislikes", dataset_value=count("dislikes")
-        )
-    explore.register_facet(
+        register_search_field("dataset", "dislikes", integer(), value=count("dislikes"))
+    register_search_field(
+        "dataset",
         "net_likes",
-        None,
-        field="net_likes",
-        dataset_value=lambda dataset: RatingService().net_score(dataset),
+        integer(),
+        value=lambda dataset: RatingService().net_score(dataset),
     )
-    explore.register_sort(
-        "most_liked",
-        _l("Most liked"),
-        {"net_likes": {"order": "desc", "missing": "_last"}},
-        order=30,
-    )
+    register_search_sort("most_liked", _l("Most liked"), ("net_likes", "desc"), order=30)
 
 
 def _register_panels(config):
