@@ -16,14 +16,14 @@
            screen reader, and the tooltip takes aria-describedby for itself. #}
         <button type="button" class="btn btn-sm btn-light rating-btn d-flex align-items-center gap-1"
                 data-vote="like" title="Like this dataset" data-bs-toggle="tooltip" aria-pressed="false">
-            <i data-feather="thumbs-up" aria-hidden="true"></i>
+            {{ icon('thumbs-up', size=24) }}
             <span class="visually-hidden">Like this dataset, likes:</span>
             <span class="rating-like-count">0</span>
         </button>
         {% if dislikes_allowed %}
         <button type="button" class="btn btn-sm btn-light rating-btn d-flex align-items-center gap-1"
                 data-vote="dislike" title="Dislike this dataset" data-bs-toggle="tooltip" aria-pressed="false">
-            <i data-feather="thumbs-down" aria-hidden="true"></i>
+            {{ icon('thumbs-down', size=24) }}
             <span class="visually-hidden">Dislike this dataset, dislikes:</span>
             <span class="rating-dislike-count">0</span>
         </button>

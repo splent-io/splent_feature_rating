@@ -94,7 +94,7 @@ def test_the_widget_runs_the_bundle_and_no_inline_script(
     assert "<script>" not in widget
 
 
-def test_the_widget_draws_feather_thumbs_and_names_each_vote(
+def test_the_widget_draws_thumbs_and_names_each_vote(
     test_client, make_user, make_dataset
 ):
     _published(test_client, make_user, make_dataset)
@@ -103,8 +103,8 @@ def test_the_widget_draws_feather_thumbs_and_names_each_vote(
     widget = body[body.index('id="dataset-rating"') :]
     widget = widget[: widget.index("<script")]
 
-    assert 'data-feather="thumbs-up"' in widget
-    assert 'data-feather="thumbs-down"' in widget
+    assert "splent-icon-thumbs-up" in widget
+    assert "splent-icon-thumbs-down" in widget
     assert '<span class="visually-hidden">Like this dataset, likes:</span>' in widget
     assert (
         '<span class="visually-hidden">Dislike this dataset, dislikes:</span>' in widget
