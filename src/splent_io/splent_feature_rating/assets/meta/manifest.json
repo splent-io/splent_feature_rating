@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "feature": "splent_feature_rating",
-  "mode": "development",
+  "mode": "production",
   "entries": {
     "rating": {
       "type": "module",
@@ -13,8 +13,9 @@
   },
   "files": {
     "rating.bundle.js": {
-      "size": 18691,
-      "sha256": "5fa9d497a69967973e28993fa6fe9e626fed9195df6eb6ee4791d183c400282b"
+      "size": 1820,
+      "sha256": "25b1f63967840da700f1d70b0decb784a4e63b49baf18f6eea7f9313cd24eea3",
+      "sha384": "GaB/dFa10R3NHF7BiWZYEKR5mkR3yRhPkk5Fis+f0CJALnlE/EX+iVnf2fx4nR81"
     }
   },
   "bundled": [

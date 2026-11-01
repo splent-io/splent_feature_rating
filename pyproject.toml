@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_rating"
-version = "0.6.0"
+version = "0.7.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -43,7 +43,7 @@ docker     = []
 [tool.splent.contract.requires]
 features = ["auth", "dataset>=0.4.0"]
 features_optional = ["explore", "statistics"]
-env_vars = []
+env_vars = ["RATING_ALLOW_DISLIKE", "RATING_PANEL_MIN_VOTES", "RATING_WORST_RATED_PANEL"]
 signals  = []
 
 [tool.splent.contract.extensible]
@@ -61,7 +61,7 @@ provides = {}
 consumes = {}
 csp      = {}
 bundled  = { "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "0e8fbbed415579d851e0b2d8755f7034064273c8d570f62833596d845e97b635"
+manifest_sha256 = "03fe8a0d50fac23f71fb9337a82b0b866c5ecbad26abb48b978cc534bf2f9492"
 
 [tool.splent.config]
 # Whether a reader may dislike a dataset, besides liking it (D17: yes).
