@@ -41,7 +41,7 @@ translations = ["es"]
 docker     = []
 
 [tool.splent.contract.requires]
-features = ["auth", "dataset>=0.4.0"]
+features = ["auth", "dataset>=0.17.0"]
 features_optional = ["explore", "statistics"]
 env_vars = ["RATING_ALLOW_DISLIKE", "RATING_PANEL_MIN_VOTES", "RATING_WORST_RATED_PANEL"]
 signals  = []

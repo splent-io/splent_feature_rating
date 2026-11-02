@@ -55,7 +55,7 @@ class DatasetRatingRepository(BaseRepository):
             (dataset, int(score))
             for dataset, score in self.session.query(DataSet, net)
             .join(DatasetRating, DatasetRating.dataset_id == DataSet.id)
-            .filter(DatasetAccessPolicy.public_clause())
+            .filter(DatasetAccessPolicy.listed_clause())
             .group_by(DataSet.id)
             .having(func.count(DatasetRating.id) >= min_votes)
             .having(net < 0 if worst else net > 0)
@@ -80,7 +80,7 @@ class DatasetRatingRepository(BaseRepository):
             dataset
             for dataset, _ in self.session.query(DataSet, net)
             .join(DatasetRating, DatasetRating.dataset_id == DataSet.id)
-            .filter(DatasetAccessPolicy.public_clause())
+            .filter(DatasetAccessPolicy.listed_clause())
             .group_by(DataSet.id)
             .order_by(net.desc(), DataSet.created_at.desc(), DataSet.id.desc())
             .limit(limit)
