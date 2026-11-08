@@ -1,0 +1,84 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-31 17:44+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_rating/__init__.py:64
+msgid "Most liked"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/__init__.py:68
+msgid "Likes"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/__init__.py:72
+msgid "Popularity"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/__init__.py:87
+msgid "Best rated datasets"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/__init__.py:89
+#: src/splent_io/splent_feature_rating/__init__.py:99
+msgid "Score"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/__init__.py:97
+msgid "Worst rated datasets"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:13
+msgid "Others rate your dataset; you cannot rate it yourself."
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:14
+msgid "Sign in"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:15
+msgid "to vote."
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:16
+msgid "Sign in to vote"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:17
+msgid "Could not save your vote. Try again."
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:18
+msgid "Community rating"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:24
+msgid "Like this dataset"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:26
+msgid "Like this dataset, likes:"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:31
+msgid "Dislike this dataset"
+msgstr ""
+
+#: src/splent_io/splent_feature_rating/templates/rating/_rating_widget.html:33
+msgid "Dislike this dataset, dislikes:"
+msgstr ""
+
