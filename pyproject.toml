@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_rating"
-version = "0.7.1"
+version = "0.7.2"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -61,7 +61,7 @@ provides = {}
 consumes = {}
 csp      = {}
 bundled  = { "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "03fe8a0d50fac23f71fb9337a82b0b866c5ecbad26abb48b978cc534bf2f9492"
+manifest_sha256 = "8360224d26875f7f7825d3dd64d3b8dff51c775dd94a5c33686d597acc4ef4aa"
 
 [tool.splent.config]
 # Whether a reader may dislike a dataset, besides liking it (D17: yes).
