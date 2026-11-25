@@ -1,4 +1,4 @@
-"""RatingService against a real database (ported from uvlhub's rating tests)."""
+"""RatingService against a real database."""
 
 from types import SimpleNamespace
 

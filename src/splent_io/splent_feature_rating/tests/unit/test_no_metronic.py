@@ -1,8 +1,8 @@
 """No Metronic in the feature's own templates, scripts and Python.
 
-uvlhub's shell is AdminKit on Bootstrap 5.2, and Metronic, a commercial
-theme whose licence does not allow redistributing it, is gone from the
-product. What a feature wrote against it does nothing without it: an icon
+The shells of the line are AdminKit on Bootstrap 5.2, and Metronic, a
+commercial theme whose licence does not allow redistributing it, is gone
+from them. What a feature wrote against it does nothing without it: an icon
 draws blank, a button loses its look, a script calls a global nobody
 defines. This keeps it from coming back in the templates, the scripts and
 the markup Python builds. Vendored libraries and compiled bundles are not

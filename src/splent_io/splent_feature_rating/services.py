@@ -84,8 +84,8 @@ class RatingService(BaseService):
     def _reindex_lineage(root) -> None:
         """Announce the change for every version of the lineage, so search
         (which listens) can refresh the like counts behind its 'most liked'
-        sort. uvlhub re-indexed here directly. Best effort: a search outage
-        must not fail the vote."""
+        sort, instead of re-indexing here. Best effort: a search outage must
+        not fail the vote."""
         from flask import current_app
 
         try:

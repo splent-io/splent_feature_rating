@@ -1,4 +1,4 @@
-"""Functional tests for splent_feature_rating (ported from uvlhub)."""
+"""Functional tests for splent_feature_rating."""
 
 from pathlib import Path
 

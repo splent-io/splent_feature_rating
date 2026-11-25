@@ -1,7 +1,7 @@
 """Template hooks for splent_feature_rating.
 
-The like/dislike widget of uvlhub's dataset page, in its metadata column
-under the file tree, for published datasets.
+The like/dislike widget of the dataset page, in its metadata column under
+the file tree, for published datasets.
 """
 
 from flask import render_template
