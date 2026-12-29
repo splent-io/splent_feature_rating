@@ -213,4 +213,6 @@ def test_the_product_s_search_and_statistics_read_the_votes(
 
     assert "Best rated datasets" in body and "Worst rated datasets" not in body
     table = body[body.index("Best rated datasets") :]
-    assert "Loved" in table[: table.index("</table>")]
+    # A list since statistics 0.7.1, a table before.
+    end = min(i for i in (table.find("</table>"), table.find("</ol>")) if i >= 0)
+    assert "Loved" in table[:end]
